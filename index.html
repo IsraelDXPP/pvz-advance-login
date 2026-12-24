@@ -53,6 +53,11 @@
         view.title = "Sesión recibida";
         view.text = "Abriendo el juego... Si no se abre solo, pulsa 'Continuar en el juego'.";
         view.button = { label: "Continuar en el juego", href: target };
+    } else if (params.has("done")) {
+        // The game sends the browser here once it has the session.
+        view.title = "Sesión recibida";
+        view.done = true;
+        view.text = "Ya puedes cerrar esta pestaña y volver al juego.";
     } else if (params.has("error")) {
         var reason = params.get("error_description") || params.get("error") || "Discord devolvió un error";
         if (!/[.!?]$/.test(reason)) {
@@ -80,8 +85,12 @@
         link.style.height = rect.h / 6 + "%";
     }
 
-    place(links.server, SERVER);
-    links.server.setAttribute("aria-label", "Unirse al servidor");
+    if (view.done) {
+        links.server.hidden = true;
+    } else {
+        place(links.server, SERVER);
+        links.server.setAttribute("aria-label", "Unirse al servidor");
+    }
     if (view.button) {
         place(links.main, MAIN);
         links.main.href = view.button.href;
@@ -189,6 +198,14 @@
             write("button", view.button.label, labelX, y + MAIN.h / 2 + 7);
         }
 
+        if (view.done) {
+            g.imageSmoothingEnabled = false;
+            g.drawImage(images["DiscordButtonUp.png"], 460 - 63, 250, 126, 123);
+            g.imageSmoothingEnabled = true;
+            footer();
+            return;
+        }
+
         box("rgba(124,96,48,0.35)", 270, 388, 70, 1);
         box("rgba(124,96,48,0.35)", 580, 388, 70, 1);
         write("hint", "¿Aún no estás en el servidor?", 460, 394);
@@ -207,7 +224,10 @@
         g.drawImage(right, SERVER.x + SERVER.w - right.width + push, SERVER.y + push);
         g.restore();
         write("stone", "Unirse al servidor", 460 + push, SERVER.y + 30 + push);
+        footer();
+    }
 
+    function footer() {
         box("rgba(124,96,48,0.33)", 290, 524, 140, 1);
         box("rgba(124,96,48,0.33)", 490, 524, 140, 1);
         diamond(460, 524, 4, "rgba(112,82,38,0.6)");
