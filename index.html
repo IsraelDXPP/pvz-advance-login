@@ -4,159 +4,246 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
-    <meta name="theme-color" content="#0d0b2b">
+    <meta name="theme-color" content="#07062a">
     <meta name="description" content="Verificación de Discord para PvZ AdvanceTX.">
     <title>PvZ AdvanceTX - Inicio de sesión</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M6 8l13 3 14-4 12 4 13-3-3 17 3 15-4 17-15-2-13 3-12-3-10 3 4-18-3-14z' fill='%23ffe9ad' stroke='%23381f0c' stroke-width='4'/%3E%3C/svg%3E">
+    <link rel="icon" href="img/DiscordButtonUp.png">
     <style>
-        :root { color-scheme: dark; --paper: #ffe9ad; --ink: #3a220f; --faded: #76592a; }
-        * { box-sizing: border-box; }
-        html, body { margin: 0; }
+        html, body { margin: 0; height: 100%; overflow: hidden; }
         body {
-            min-height: 100vh;
-            min-height: 100dvh;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 24px 14px 90px;
-            font-family: "Comic Neue", "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", sans-serif;
-            color: var(--ink);
-            background: linear-gradient(#07062a, #171466 70%, #241c5c);
+            /* The game's picture under the same dim. */
+            background: linear-gradient(rgba(0, 0, 0, 0.51), rgba(0, 0, 0, 0.51)),
+                url("img/background6boss.jpg") center / cover no-repeat #07062a;
         }
-        .moon {
-            position: fixed;
-            top: 7vh;
-            right: 9vw;
-            width: 74px;
-            height: 74px;
-            border-radius: 50%;
-            box-shadow: -18px 8px 0 0 #f6efc4;
-        }
-        /* The fence along the bottom of the yard. */
-        .fence {
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            height: 78px;
-            background: repeating-linear-gradient(90deg, #2b2350 0 34px, #17122f 34px 38px);
-            clip-path: polygon(0 24%, 2% 0, 4% 24%, 6% 0, 8% 24%, 10% 0, 12% 24%, 14% 0, 16% 24%, 18% 0, 20% 24%,
-                22% 0, 24% 24%, 26% 0, 28% 24%, 30% 0, 32% 24%, 34% 0, 36% 24%, 38% 0, 40% 24%, 42% 0, 44% 24%,
-                46% 0, 48% 24%, 50% 0, 52% 24%, 54% 0, 56% 24%, 58% 0, 60% 24%, 62% 0, 64% 24%, 66% 0, 68% 24%,
-                70% 0, 72% 24%, 74% 0, 76% 24%, 78% 0, 80% 24%, 82% 0, 84% 24%, 86% 0, 88% 24%, 90% 0, 92% 24%,
-                94% 0, 96% 24%, 98% 0, 100% 24%, 100% 100%, 0 100%);
-        }
-        /* The note: torn paper, as the game's own window. */
-        .note { position: relative; z-index: 1; width: min(100%, 600px); filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.5)); }
-        .paper {
-            padding: 38px clamp(22px, 7vw, 56px) 30px;
-            text-align: center;
-            background: radial-gradient(130% 100% at 50% 30%, var(--paper) 55%, #efd391);
-            clip-path: polygon(0 2%, 9% 0, 17% 1.6%, 31% 0.2%, 44% 1.8%, 58% 0, 73% 1.4%, 86% 0.3%, 100% 1.8%,
-                98.6% 16%, 100% 31%, 98.4% 47%, 99.6% 63%, 98.2% 80%, 100% 98%, 88% 100%, 74% 98.6%, 61% 100%,
-                47% 98.4%, 33% 99.8%, 19% 98.2%, 7% 100%, 0 98.4%, 1.5% 82%, 0 66%, 1.7% 49%, 0.3% 33%, 1.4% 17%);
-        }
-        h1 { margin: 0 0 14px; font-size: clamp(1.6rem, 6vw, 2.1rem); line-height: 1.15; }
-        .rule { height: 2px; margin: 0 8% 18px; background: rgba(124, 96, 48, 0.45); }
-        .status { margin: 0 0 8px; font-size: 1.15rem; font-weight: 700; line-height: 1.45; }
-        .detail { margin: 0 0 22px; color: var(--faded); line-height: 1.5; }
-        .detail:empty { display: none; }
-        .note[data-state="error"] .status { color: #8c1818; }
-        .note[data-state="success"] .status { color: #2e6b12; }
-        .actions { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 18px; }
-        .btn {
-            display: block;
-            width: min(100%, 340px);
-            padding: 13px 18px;
-            border: 2px solid #1e225a;
-            border-radius: 6px;
-            font-weight: 700;
-            font-size: 1.05rem;
-            text-decoration: none;
-            color: #fff;
-            box-shadow: 4px 5px 0 rgba(40, 26, 12, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.35);
-        }
-        .btn-primary { background: linear-gradient(#6673da 50%, #4855cd 50%); }
-        .btn-ghost { background: linear-gradient(#8d8fb4 50%, #74769c 50%); }
-        .btn:hover { filter: brightness(1.12); }
-        .btn:active { transform: translate(2px, 3px); box-shadow: 1px 2px 0 rgba(40, 26, 12, 0.35); }
-        .btn:focus-visible { outline: 3px solid #c8860a; outline-offset: 3px; }
-        .foot { margin: 24px 0 0; color: var(--faded); font-size: 0.85rem; line-height: 1.5; }
+        .window { position: relative; width: min(920px, 100vw, calc(100vh * 920 / 600)); aspect-ratio: 920 / 600; }
+        canvas { display: block; width: 100%; height: 100%; }
+        .hit { position: absolute; display: block; border-radius: 4px; }
+        .hit:focus-visible { outline: 3px solid #ffd246; outline-offset: 4px; }
+        .hit[hidden] { display: none; }
+        /* What the canvas draws, for screen readers. */
+        .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        noscript p { color: #fff; font: 1.1rem sans-serif; text-align: center; padding: 0 20px; }
     </style>
 </head>
 <body>
-<div class="moon" aria-hidden="true"></div>
-<div class="note" id="note" data-state="idle">
-    <main class="paper">
-        <h1>PvZ AdvanceTX</h1>
-        <div class="rule" aria-hidden="true"></div>
-        <p class="status" id="status" role="status" aria-live="polite">Comprobando el inicio de sesión…</p>
-        <p class="detail" id="detail"></p>
-        <div class="actions" id="actions"></div>
-        <p class="foot">La sesión solo viaja a tu juego, en este mismo equipo. Esta página no guarda datos.</p>
-    </main>
-</div>
-<div class="fence" aria-hidden="true"></div>
+<noscript><p>Activa JavaScript para terminar de iniciar sesión en PvZ AdvanceTX.</p></noscript>
+<main class="window">
+    <canvas id="window" width="920" height="600" aria-hidden="true"></canvas>
+    <a class="hit" id="main" hidden></a>
+    <a class="hit" id="server" target="_blank" rel="noopener noreferrer"
+       href="https://discord.com/servers/israelproyects-1455729969618485301"></a>
+    <p class="spoken" id="spoken" role="status" aria-live="polite"></p>
+</main>
+<script src="img/fonts.js"></script>
 <script>
 (function () {
     "use strict";
     var LOCAL_CALLBACK = "http://127.0.0.1:53682/callback";
-    var SERVER_URL = "https://discord.com/servers/israelproyects-1455729969618485301";
-    var note = document.getElementById("note");
-    var status = document.getElementById("status");
-    var detail = document.getElementById("detail");
-    var actions = document.getElementById("actions");
     var hash = window.location.hash || "";
     var params = new URLSearchParams(hash.charAt(0) === "#" ? hash.slice(1) : hash);
 
-    function setState(state, statusText, detailText) {
-        note.setAttribute("data-state", state);
-        status.textContent = statusText;
-        detail.textContent = detailText;
-    }
-
-    function addLink(label, href, kind, external) {
-        var link = document.createElement("a");
-        link.className = "btn " + (kind === "primary" ? "btn-primary" : "btn-ghost");
-        link.href = href;
-        if (external) {
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-        }
-        link.textContent = label;
-        actions.appendChild(link);
-    }
-
+    var view = { title: "Inicio de sesión requerido", error: false, button: null };
     if (params.has("access_token")) {
+        // The session goes to the game at once; nothing below has to have loaded.
         var target = LOCAL_CALLBACK + hash;
-        setState(
-            "success",
-            "Sesión recibida. Abriendo el juego…",
-            "Si el juego no se abre solo, pulsa «Continuar en el juego»."
-        );
-        addLink("Continuar en el juego", target, "primary", false);
         window.location.replace(target);
-        return;
-    }
-
-    if (params.has("error")) {
-        var reason = params.get("error_description") || params.get("error") || "Discord devolvió un error.";
+        view.title = "Sesión recibida";
+        view.text = "Abriendo el juego... Si no se abre solo, pulsa 'Continuar en el juego'.";
+        view.button = { label: "Continuar en el juego", href: target };
+    } else if (params.has("error")) {
+        var reason = params.get("error_description") || params.get("error") || "Discord devolvió un error";
         if (!/[.!?]$/.test(reason)) {
             reason += ".";
         }
-        setState("error", "No se pudo iniciar sesión.", reason + " Vuelve al juego e inténtalo de nuevo.");
-        addLink("Unirse al servidor", SERVER_URL, "primary", true);
-        addLink("Volver a intentar", window.location.href.split("#")[0], "ghost", false);
-        return;
+        view.title = "No se pudo iniciar sesión";
+        view.error = true;
+        view.text = reason + " Vuelve al juego e inténtalo de nuevo.";
+        view.button = { label: "Volver a intentar", href: window.location.href.split("#")[0] };
+    } else {
+        view.text = "Abre PvZ AdvanceTX y pulsa 'Iniciar sesión con Discord'. Esta página entrega la sesión a tu " +
+            "juego y no guarda nada.";
     }
 
-    setState(
-        "idle",
-        "Abre PvZ AdvanceTX y pulsa «Iniciar sesión con Discord».",
-        "Esta página recibe la respuesta de Discord y se la entrega al juego en tu equipo. No se guarda ninguna sesión aquí."
-    );
-    addLink("Unirse al servidor", SERVER_URL, "primary", true);
+    var SERVER = { x: 300, y: 416, w: 320, h: 48 };
+    var MAIN = { x: 250, y: 250, w: 420, h: 78 };
+    var links = { main: document.getElementById("main"), server: document.getElementById("server") };
+    var lit = { main: false, server: false };
+    var down = false;
+
+    function place(link, rect) {
+        link.style.left = rect.x / 9.2 + "%";
+        link.style.top = rect.y / 6 + "%";
+        link.style.width = rect.w / 9.2 + "%";
+        link.style.height = rect.h / 6 + "%";
+    }
+
+    place(links.server, SERVER);
+    links.server.setAttribute("aria-label", "Unirse al servidor");
+    if (view.button) {
+        place(links.main, MAIN);
+        links.main.href = view.button.href;
+        links.main.setAttribute("aria-label", view.button.label);
+        links.main.hidden = false;
+    }
+    document.getElementById("spoken").textContent = view.title + ". " + view.text;
+
+    var images = {};
+    var names = ["ZombieNote.png", "DiscordButtonUp.png", "DiscordButtonHover.png", "DiscordButtonHoverDown.png",
+        "button_left.png", "button_middle.png", "button_right.png"];
+    Object.keys(window.FONTS).forEach(function (key) { names.push("font_" + key + ".png"); });
+    var canvas = document.getElementById("window");
+    var g = canvas.getContext("2d");
+
+    function measure(font, text) {
+        var width = 0;
+        for (var i = 0; i < text.length; ++i) {
+            var glyph = font.glyphs[text[i]];
+            width += text[i] === " " || !glyph ? font.space : glyph[6] + (font.kern[text.substr(i, 2)] || 0);
+        }
+        return width;
+    }
+
+    // As TodDrawString: centred on x, y is the baseline.
+    function write(key, text, x, y) {
+        var font = window.FONTS[key];
+        var pen = Math.round(x - measure(font, text) / 2);
+        for (var i = 0; i < text.length; ++i) {
+            var glyph = font.glyphs[text[i]];
+            if (text[i] === " " || !glyph) {
+                pen += font.space;
+                continue;
+            }
+            g.drawImage(images["font_" + key + ".png"], glyph[0], glyph[1], glyph[2], glyph[3],
+                pen + glyph[4], y - font.ascent + glyph[5], glyph[2], glyph[3]);
+            pen += glyph[6] + (font.kern[text.substr(i, 2)] || 0);
+        }
+    }
+
+    function wrap(key, text, width) {
+        var lines = [""];
+        text.split(" ").forEach(function (word) {
+            var line = lines[lines.length - 1];
+            var longer = line ? line + " " + word : word;
+            if (line && measure(window.FONTS[key], longer) > width) {
+                lines.push(word);
+            } else {
+                lines[lines.length - 1] = longer;
+            }
+        });
+        return lines;
+    }
+
+    function box(colour, x, y, w, h) {
+        g.fillStyle = colour;
+        g.fillRect(x, y, w, h);
+    }
+
+    function diamond(x, y, radius, colour) {
+        for (var dy = -radius; dy <= radius; dy += 2) {
+            var half = radius - Math.abs(dy);
+            if (half > 0) {
+                box(colour, x - half, y + dy, half * 2, 2);
+            }
+        }
+    }
+
+    // The window, line by line as AdvanceTXLoginDialog::Draw.
+    function draw() {
+        g.clearRect(0, 0, 920, 600);
+        g.drawImage(images["ZombieNote.png"], 0, 0, 920, 600);
+        write("title_shadow", view.title, 462, 72);
+        write("title", view.title, 460, 70);
+        box("rgba(124,96,48,0.5)", 160, 102, 278, 2);
+        box("rgba(124,96,48,0.5)", 482, 102, 278, 2);
+        diamond(460, 103, 8, "rgba(255,250,224,0.6)");
+        diamond(460, 103, 6, "rgba(112,82,38,0.75)");
+
+        var body = view.error ? "body_error" : "body";
+        wrap(body, view.text, 660).slice(0, 5).forEach(function (line, i) {
+            write(body, line, 460, 135 + i * 23);
+        });
+
+        if (view.button) {
+            var held = down && lit.main;
+            var y = MAIN.y + (held ? 2 : 0);
+            box("rgba(40,26,12,0.37)", MAIN.x + 4, MAIN.y + 6, MAIN.w, MAIN.h);
+            box(held ? "#343d94" : lit.main ? "#5e6dff" : "#4855cd", MAIN.x, y, MAIN.w, MAIN.h);
+            if (!held) {
+                box("rgba(255,255,255,0.12)", MAIN.x + 2, y + 2, MAIN.w - 4, MAIN.h / 2 - 2);
+            }
+            box("rgba(18,20,74,0.18)", MAIN.x + 2, y + MAIN.h - 18, MAIN.w - 4, 16);
+            g.strokeStyle = "#1e225a";
+            g.strokeRect(MAIN.x + 0.5, y + 0.5, MAIN.w - 1, MAIN.h - 1);
+            box(held ? "#323a69" : "rgba(176,188,255,0.82)", MAIN.x + 2, y + 2, MAIN.w - 4, 2);
+            g.strokeStyle = lit.main ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.27)";
+            g.strokeRect(MAIN.x + 3.5, y + 3.5, MAIN.w - 7, MAIN.h - 7);
+            var iconY = y + (MAIN.h - 41) / 2 | 0;
+            box("rgba(15,18,58,0.35)", MAIN.x + 23, iconY - 2, 48, 46);
+            var icon = held ? "DiscordButtonHoverDown.png" : lit.main ? "DiscordButtonHover.png" : "DiscordButtonUp.png";
+            g.drawImage(images[icon], MAIN.x + 26, iconY);
+            var labelX = MAIN.x + 68 + (MAIN.w - 90) / 2;
+            write("button_shadow", view.button.label, labelX + 1, y + MAIN.h / 2 + 9);
+            write("button", view.button.label, labelX, y + MAIN.h / 2 + 7);
+        }
+
+        box("rgba(124,96,48,0.35)", 270, 388, 70, 1);
+        box("rgba(124,96,48,0.35)", 580, 388, 70, 1);
+        write("hint", "¿Aún no estás en el servidor?", 460, 394);
+
+        var push = down && lit.server ? 1 : 0;
+        var left = images["button_left.png"];
+        var middle = images["button_middle.png"];
+        var right = images["button_right.png"];
+        g.save();
+        if (lit.server) {
+            g.filter = "brightness(1.15)";
+        }
+        g.drawImage(left, SERVER.x + push, SERVER.y + push);
+        g.drawImage(middle, SERVER.x + left.width + push, SERVER.y + push,
+            SERVER.w - left.width - right.width, middle.height);
+        g.drawImage(right, SERVER.x + SERVER.w - right.width + push, SERVER.y + push);
+        g.restore();
+        write("stone", "Unirse al servidor", 460 + push, SERVER.y + 30 + push);
+
+        box("rgba(124,96,48,0.33)", 290, 524, 140, 1);
+        box("rgba(124,96,48,0.33)", 490, 524, 140, 1);
+        diamond(460, 524, 4, "rgba(112,82,38,0.6)");
+        write("hint", "Verificación de Discord - PvZ AdvanceTX", 460, 544);
+    }
+
+    function listen() {
+        Object.keys(links).forEach(function (key) {
+            var light = function (on) {
+                return function () {
+                    lit[key] = on;
+                    down = down && on;
+                    draw();
+                };
+            };
+            links[key].addEventListener("pointerenter", light(true));
+            links[key].addEventListener("focus", light(true));
+            links[key].addEventListener("pointerleave", light(false));
+            links[key].addEventListener("blur", light(false));
+            links[key].addEventListener("pointerdown", function () { down = true; draw(); });
+            links[key].addEventListener("pointerup", function () { down = false; draw(); });
+        });
+    }
+
+    var waiting = names.length;
+    names.forEach(function (name) {
+        var image = new Image();
+        image.onload = function () {
+            if (--waiting === 0) {
+                listen();
+                draw();
+            }
+        };
+        image.src = "img/" + name;
+        images[name] = image;
+    });
 })();
 </script>
 </body>
