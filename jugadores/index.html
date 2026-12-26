@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#07062a">
+    <meta name="description" content="Cuánta gente juega PvZ AdvanceTX.">
+    <title>PvZ AdvanceTX - Jugadores</title>
+    <link rel="icon" href="../img/DiscordButtonUp.png">
+    <style>
+        html, body { margin: 0; height: 100%; overflow: hidden; }
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(rgba(0, 0, 0, 0.51), rgba(0, 0, 0, 0.51)),
+                url("../img/background6boss.jpg") center / cover no-repeat #07062a;
+        }
+        .window { width: min(920px, 100vw, calc(100vh * 920 / 600)); aspect-ratio: 920 / 600; }
+        canvas { display: block; width: 100%; height: 100%; }
+        .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        noscript p { color: #fff; font: 1.1rem sans-serif; text-align: center; padding: 0 20px; }
+    </style>
+</head>
+<body>
+<noscript><p>Activa JavaScript para ver el contador de jugadores.</p></noscript>
+<main class="window">
+    <canvas id="window" width="920" height="600" aria-hidden="true"></canvas>
+    <p class="spoken" id="spoken" role="status" aria-live="polite"></p>
+</main>
+<script src="../img/fonts.js"></script>
+<script>
+(function () {
+    "use strict";
+    var STATS = "https://pvz-advancetx-stats.pvzadvancetx.workers.dev/stats";
+    var counts = null; // {total, online} once the counter has answered
+    var failed = false;
+
+    var images = {};
+    var names = ["ZombieNote.png"];
+    Object.keys(window.FONTS).forEach(function (key) { names.push("font_" + key + ".png"); });
+    var g = document.getElementById("window").getContext("2d");
+
+    function measure(font, text) {
+        var width = 0;
+        for (var i = 0; i < text.length; ++i) {
+            var glyph = font.glyphs[text[i]];
+            width += text[i] === " " || !glyph ? font.space : glyph[6] + (font.kern[text.substr(i, 2)] || 0);
+        }
+        return width;
+    }
+
+    // As TodDrawString: centred on x, y is the baseline.
+    function write(key, text, x, y) {
+        var font = window.FONTS[key];
+        var pen = Math.round(x - measure(font, text) / 2);
+        for (var i = 0; i < text.length; ++i) {
+            var glyph = font.glyphs[text[i]];
+            if (text[i] === " " || !glyph) {
+                pen += font.space;
+                continue;
+            }
+            g.drawImage(images["font_" + key + ".png"], glyph[0], glyph[1], glyph[2], glyph[3],
+                pen + glyph[4], y - font.ascent + glyph[5], glyph[2], glyph[3]);
+            pen += glyph[6] + (font.kern[text.substr(i, 2)] || 0);
+        }
+    }
+
+    // A count in the title's lettering, twice as large.
+    function number(value, x, y) {
+        g.save();
+        g.translate(x, y);
+        g.scale(2, 2);
+        write("title_shadow", value, 1, 1);
+        write("title", value, 0, 0);
+        g.restore();
+    }
+
+    function box(colour, x, y, w, h) {
+        g.fillStyle = colour;
+        g.fillRect(x, y, w, h);
+    }
+
+    function draw() {
+        g.clearRect(0, 0, 920, 600);
+        g.drawImage(images["ZombieNote.png"], 0, 0, 920, 600);
+        write("title_shadow", "Jugadores de PvZ AdvanceTX", 462, 72);
+        write("title", "Jugadores de PvZ AdvanceTX", 460, 70);
+        box("rgba(124,96,48,0.5)", 160, 102, 600, 2);
+
+        var total = counts ? counts.total.toLocaleString("es-MX") : "...";
+        var online = counts ? counts.online.toLocaleString("es-MX") : "...";
+        write("body", "Jugando ahora mismo", 460, 162);
+        number(online, 460, 236);
+        box("rgba(124,96,48,0.35)", 290, 288, 340, 1);
+        write("body", "Han jugado en total", 460, 332);
+        number(total, 460, 406);
+
+        if (failed) {
+            write("body_error", "El contador no responde. Se reintenta solo.", 460, 476);
+        } else {
+            write("hint", "Se actualiza solo cada minuto.", 460, 476);
+        }
+        box("rgba(124,96,48,0.33)", 290, 524, 340, 1);
+        write("hint", "Cuenta anónima: PC, Android e iOS", 460, 548);
+
+        document.getElementById("spoken").textContent = counts
+            ? "Jugando ahora: " + online + ". En total: " + total + "."
+            : "Cargando el contador.";
+    }
+
+    function refresh() {
+        fetch(STATS)
+            .then(function (answer) {
+                if (!answer.ok) {
+                    throw new Error(answer.status);
+                }
+                return answer.json();
+            })
+            .then(function (data) {
+                counts = { total: Number(data.total) || 0, online: Number(data.online) || 0 };
+                failed = false;
+            })
+            .catch(function () { failed = true; })
+            .then(draw);
+    }
+
+    var waiting = names.length;
+    names.forEach(function (name) {
+        var image = new Image();
+        image.onload = function () {
+            if (--waiting === 0) {
+                draw();
+                refresh();
+                window.setInterval(refresh, 60000);
+            }
+        };
+        image.src = "../img/" + name;
+        images[name] = image;
+    });
+})();
+</script>
+</body>
+</html>
